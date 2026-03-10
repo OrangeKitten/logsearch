@@ -1,0 +1,62 @@
+# .gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# 虚拟环境
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 环境变量文件
+.env
+
+# 日志文件（保留示例）
+logs/*
+!logs/sample_logcat.txt
+!logs/.gitkeep
+
+# 输入文件（保留示例）
+inputs/*
+!inputs/BUG-2026-001.md
+!inputs/.gitkeep
+
+# 过滤后的日志
+filtered/*
+!filtered/.gitkeep
+
+# 分析结果
+results/*
+!results/.gitkeep
+
+# 临时文件
+*.tmp
+*.log
+.DS_Store
+Thumbs.db

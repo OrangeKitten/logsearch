@@ -1,0 +1,91 @@
+version: '3.8'
+
+services:
+  # Redis
+  redis:
+    image: redis:7-alpine
+    container_name: audio-log-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - audio-log-network
+
+  # 后端 API
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: audio-log-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./filtered:/app/filtered
+      - ./results:/app/results
+      - ./knowledge_base:/app/knowledge_base
+      - ./vector_db:/app/vector_db
+      - ./backend/uploads:/app/backend/uploads
+    environment:
+      - DATABASE_URL=sqlite:////app/data/app.db
+      - REDIS_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/1
+      - CELERY_RESULT_BACKEND=redis://redis:6379/2
+      - DEBUG=false
+    depends_on:
+      - redis
+    restart: unless-stopped
+    networks:
+      - audio-log-network
+
+  # Celery Worker
+  celery-worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: audio-log-celery
+    command: celery -A backend.app.tasks.celery_app worker --loglevel=info --concurrency=2
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./filtered:/app/filtered
+      - ./results:/app/results
+      - ./knowledge_base:/app/knowledge_base
+      - ./vector_db:/app/vector_db
+      - ./backend/uploads:/app/backend/uploads
+    environment:
+      - DATABASE_URL=sqlite:////app/data/app.db
+      - REDIS_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/1
+      - CELERY_RESULT_BACKEND=redis://redis:6379/2
+      - DEBUG=false
+    depends_on:
+      - redis
+      - backend
+    restart: unless-stopped
+    networks:
+      - audio-log-network
+
+  # 前端
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: audio-log-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - audio-log-network
+
+networks:
+  audio-log-network:
+    driver: bridge
+
+volumes:
+  redis_data:

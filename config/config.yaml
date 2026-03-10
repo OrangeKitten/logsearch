@@ -1,0 +1,62 @@
+# Android Audio Log 分析工具配置文件
+
+# AI 配置
+ai:
+  provider: deepseek  # openai, claude, custom
+  api_key:  # 从环境变量读取，或直接填写
+  model: deepseek-reasoner #deepseek-chat
+  max_tokens: 4000
+  temperature: 0.7
+  timeout: 60
+
+# 日志过滤配置
+# log:
+#   max_file_size_mb: 100
+#   default_keywords:[]
+#     - AudioFlinger
+#     - AudioPolicy
+#     - AudioTrack
+#     - AudioRecord
+#     - ERROR
+#     - FATAL
+#     - EXCEPTION
+#     - CRASH
+#   time_range_minutes: 5
+#   output_format: markdown
+log:
+  max_file_size_mb: 100
+  default_keywords: []  # 清空默认关键字
+  time_range_minutes: 5
+  output_format: markdown
+# 路径配置
+paths:
+  templates: ./templates
+  inputs: ./inputs
+  logs: ./logs
+  filtered: ./filtered
+  results: ./results
+
+# RAG 配置
+rag:
+  # Embedding 模型配置
+  # 使用本地模型路径（已拷贝到项目目录）
+  embedding_model: huggingface
+  
+  # 向量数据库目录
+  vector_db_dir: ./vector_db
+  
+  # 知识库目录
+  knowledge_base_dir: ./knowledge_base
+  
+  # 检索配置
+  top_k: 3  # 返回前 K 个最相关的知识片段
+  
+  # 是否使用 RAG 自动选择模板（而不是传统的关键字匹配）
+  auto_select_template: false  # false = 直接用 RAG 检索，不需要预先选模板
+
+# 界面配置
+ui:
+
+  theme: dark
+  language: zh-CN
+  markdown_preview: true
